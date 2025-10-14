@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; background:#f5f7fb; margin:0; display:flex; align-items:center; justify-content:center; min-height:100vh; }
+    .card { width: 360px; background:#fff; border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.08); padding:24px; }
+    h1 { margin:0 0 8px; font-size:20px; }
+    p { margin:0 0 16px; color:#64748b; font-size:14px; }
+    label { display:block; font-weight:600; margin:10px 0 6px; }
+    input { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; }
+    button { width:100%; margin-top:16px; padding:10px 14px; border:none; border-radius:8px; background:#2563eb; color:#fff; font-weight:600; cursor:pointer; }
+    .muted { margin-top:12px; color:#64748b; font-size:12px; text-align:center; }
+    .error { color:#b91c1c; background:#fee2e2; border:1px solid #fecaca; padding:8px 10px; border-radius:8px; font-size:13px; display:none; margin-bottom:8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Welcome</h1>
+    <p>Enter your name or email to start chatting.</p>
+    <div id="err" class="error"></div>
+    <label for="username">Name or Email</label>
+    <input id="username" placeholder="e.g. john@example.com" />
+    <button id="loginBtn">Continue</button>
+    <div class="muted">By continuing you accept session cookies to enable chat.</div>
+  </div>
+  <script>
+    const input = document.getElementById('username');
+    const btn = document.getElementById('loginBtn');
+    const err = document.getElementById('err');
+
+    // If already logged in, go to home
+    const existing = localStorage.getItem('auth_token');
+    if (existing) {
+      window.location.href = '/';
+    }
+
+    btn.addEventListener('click', async () => {
+      const username = (input.value || '').trim();
+      if (!username) {
+        err.textContent = 'Please enter your name or email';
+        err.style.display = 'block';
+        return;
+      }
+      err.style.display = 'none';
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username })
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || 'Login failed');
+        }
+        const data = await res.json();
+        localStorage.setItem('auth_token', data.token);
+        localStorage.setItem('auth_username', username);
+        window.location.href = '/';
+      } catch (e) {
+        err.textContent = e.message || 'Login failed';
+        err.style.display = 'block';
+      }
+    });
+
+    // Enter key
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') btn.click();
+    });
+  </script>
+</body>
+</html>

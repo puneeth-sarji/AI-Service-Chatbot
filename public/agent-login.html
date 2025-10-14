@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Login</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f3f4f6; margin:0; display:flex; align-items:center; justify-content:center; height:100vh; }
+    .card { width: 360px; background:#fff; border-radius:10px; box-shadow:0 10px 25px rgba(0,0,0,.08); padding:24px; }
+    h2 { margin-top:0; }
+    input { width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; margin:10px 0; }
+    button { width:100%; padding:10px 12px; background:#2563eb; color:#fff; border:none; border-radius:8px; cursor:pointer; }
+    .err { color:#b91c1c; margin:8px 0; min-height:18px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Agent Login</h2>
+    <p>Enter your name and the agent password to access the dashboard.</p>
+    <label for="name">Your Name</label>
+    <input id="name" placeholder="e.g. Sai Krishna" />
+    <div class="err" id="err"></div>
+    <input type="password" id="pwd" placeholder="Password" />
+    <button id="loginBtn">Login</button>
+  </div>
+
+  <script>
+    const err = document.getElementById('err');
+    const nameInput = document.getElementById('name');
+    const pwd = document.getElementById('pwd');
+    const btn = document.getElementById('loginBtn');
+
+    async function login() {
+      err.textContent = '';
+      const name = (nameInput.value || '').trim();
+      const password = pwd.value.trim();
+      if (!name) { err.textContent = 'Name required'; return; }
+      if (!password) { err.textContent = 'Password required'; return; }
+      const res = await fetch('/api/agent/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password, name })
+      });
+      if (res.ok) {
+        const data = await res.json().catch(()=>({}));
+        if (data && data.token) {
+          localStorage.setItem('agent_token', data.token);
+        }
+        window.location.href = '/agent';
+      } else {
+        const data = await res.json().catch(()=>({error:'Login failed'}));
+        err.textContent = data.error || 'Login failed';
+      }
+    }
+
+    btn.addEventListener('click', login);
+    pwd.addEventListener('keydown', (e) => { if (e.key === 'Enter') login(); });
+    nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') login(); });
+  </script>
+</body>
+</html>

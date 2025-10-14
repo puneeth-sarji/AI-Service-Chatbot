@@ -1,0 +1,648 @@
+      <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Dashboard</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --secondary: #1e40af;
+      --success: #059669;
+      --danger: #dc2626;
+      --light: #f8fafc;
+      --dark: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body { 
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      margin: 0; 
+      background: #f1f5f9;
+      color: #1e293b;
+      line-height: 1.5;
+    }
+    
+    .container {
+      display: flex;
+      min-height: 100vh;
+    }
+    
+    /* Sidebar */
+    .sidebar {
+      width: 320px;
+      background: white;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .sidebar-header {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .sidebar-header h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--dark);
+    }
+    
+    .ticket-filters {
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 0.5rem;
+    }
+    
+    .filter-btn {
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: white;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .filter-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    
+    .ticket-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+    
+    .ticket-item {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    .ticket-item:hover, .ticket-item.active {
+      background: #f8fafc;
+    }
+    
+    .ticket-item.active {
+      border-left: 3px solid var(--primary);
+    }
+    
+    .ticket-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+    
+    .ticket-id {
+      font-weight: 600;
+      color: var(--dark);
+    }
+    
+    .ticket-time {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    
+    .ticket-preview {
+      font-size: 0.875rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .chat-header {
+      padding: 1rem;
+      background: white;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .chat-title {
+      font-weight: 600;
+    }
+    
+    .chat-messages {
+      flex: 1;
+      padding: 1.5rem;
+      overflow-y: auto;
+      background: #f8fafc;
+    }
+    
+    .message {
+      max-width: 70%;
+      margin-bottom: 1rem;
+    }
+    
+    .message-user {
+      margin-right: auto;
+    }
+    
+    .message-agent {
+      margin-left: auto;
+    }
+    
+    .message-bubble {
+      padding: 0.75rem 1rem;
+      border-radius: 1rem;
+      background: white;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    
+    .message-agent .message-bubble {
+      background: var(--primary);
+      color: white;
+      border-top-right-radius: 0.25rem;
+    }
+    
+    .message-user .message-bubble {
+      background: white;
+      border: 1px solid var(--border);
+      border-top-left-radius: 0.25rem;
+    }
+    
+    .message-header {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    
+    .message-sender {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    
+    .composer {
+      padding: 1rem;
+      background: white;
+      border-top: 1px solid var(--border);
+    }
+    
+    .message-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      resize: none;
+      min-height: 48px;
+      max-height: 120px;
+    }
+    
+    .send-btn {
+      margin-top: 0.5rem;
+      padding: 0.5rem 1.5rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      cursor: pointer;
+      float: right;
+    }
+    
+    .send-btn:hover {
+      background: var(--secondary);
+    }
+    
+    .status-badge {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    
+    .status-waiting { background: #fef3c7; color: #92400e; }
+    .status-in-progress { background: #dbeafe; color: #1e40af; }
+    .status-resolved { background: #dcfce7; color: #166534; }
+    body { font-family: Arial, sans-serif; margin:0; background:#f5f7fb; }
+    header { background:#111827; color:#fff; padding:14px 20px; }
+    .wrap { display:flex; gap:16px; padding:16px; }
+    .tickets { width: 340px; background:#fff; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,.08); overflow:hidden; }
+    .tickets h3 { margin:0; padding:12px 16px; background:#2563eb; color:#fff; display:flex; align-items:center; justify-content:space-between; }
+    .filters { display:flex; gap:6px; padding:8px 10px; border-bottom:1px solid #e5e7eb; background:#f8fafc; }
+    .chip { padding:4px 10px; font-size:12px; border:1px solid #cbd5e1; border-radius:999px; cursor:pointer; background:#fff; }
+    .chip.active { background:#dbeafe; border-color:#93c5fd; color:#1e3a8a; }
+    .list { max-height: 70vh; overflow:auto; }
+    .item { padding:12px 16px; border-bottom:1px solid #e5e7eb; cursor:pointer; }
+    .item:hover { background:#f3f4f6; }
+    .content { flex:1; background:#fff; border-radius:10px; box-shadow:0 2px 10px rgba(0,0,0,.08); display:flex; flex-direction:column; }
+    .chat { flex:1; padding:16px; overflow:auto; }
+    .msg { margin: 10px 0; display:flex; }
+    .msg.user { justify-content:flex-start; }
+    .msg.bot { justify-content:flex-start; }
+    .msg.agent { justify-content:flex-end; }
+    .bubble { max-width: 70%; padding: 10px 14px; border-radius: 14px; line-height: 1.4; }
+    .user .bubble { background:#e5e7eb; color:#111827; border-bottom-left-radius:4px; }
+    .bot .bubble { background:#dbeafe; color:#1e3a8a; border-bottom-left-radius:4px; }
+    .agent .bubble { background:#2563eb; color:#fff; border-bottom-right-radius:4px; }
+    .composer { display:flex; gap:8px; border-top:1px solid #e5e7eb; padding:10px; }
+    input, button { padding:10px 12px; border-radius:8px; border:1px solid #cbd5e1; }
+    button { background:#2563eb; color:#fff; border:none; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Agent Dashboard</strong>
+    <a href="/analytics.html" style="margin-left:12px;color:#93c5fd;text-decoration:none;">Analytics</a>
+    <button id="logout" style="float:right;background:#ef4444;color:#fff;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;">Logout</button>
+  </header>
+  <div class="wrap">
+    <div class="tickets">
+      <h3>Open Tickets</h3>
+      <div id="list" class="list"></div>
+    </div>
+    <div class="content">
+      <div id="ticketMeta" style="padding:8px 10px;color:#64748b;font-size:12px;display:none;"></div>
+      <div id="chat" class="chat"></div>
+      <div class="composer">
+        <input id="msg" placeholder="Type a reply..." />
+        <button id="send">Send</button>
+        <button id="close" style="background:#059669;">Close Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    // DOM Elements
+    const list = document.getElementById('list');
+    const chat = document.getElementById('chat');
+    const ticketMeta = document.getElementById('ticketMeta');
+    const msg = document.getElementById('msg');
+    const sendBtn = document.getElementById('send');
+    const closeBtn = document.getElementById('close');
+    const logoutBtn = document.getElementById('logout');
+    
+    // App State
+    let socket;
+    let selectedTicketId = null;
+    let isTyping = false;
+    let typingTimeout;
+    let currentTickets = [];
+    let filterState = 'all'; // all, waiting, in_progress, resolved
+    
+    // Initialize the application
+    document.addEventListener('DOMContentLoaded', () => {
+      // Require agent token
+      const agentToken = localStorage.getItem('agent_token');
+      if (!agentToken) {
+        window.location.href = '/agent-login.html';
+        return;
+      }
+      // Initialize WebSocket connection
+      initSocket();
+      
+      // Event Listeners
+      sendBtn.addEventListener('click', sendMessage);
+      closeBtn.addEventListener('click', closeTicket);
+      logoutBtn.addEventListener('click', handleLogout);
+      
+      msg.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        } else if (socket) {
+          // Handle typing indicator
+          clearTimeout(typingTimeout);
+          
+          if (!isTyping) {
+            isTyping = true;
+            socket.emit('typing', {
+              ticketId: selectedTicketId,
+              isTyping: true
+            });
+          }
+          
+          typingTimeout = setTimeout(() => {
+            isTyping = false;
+            socket.emit('typing', {
+              ticketId: selectedTicketId,
+              isTyping: false
+            });
+          }, 1000);
+        }
+      });
+    });
+    
+    // Add a message to the chat UI
+    function addMsg(role, text) {
+      const div = document.createElement('div');
+      div.className = `msg ${role}`;
+      div.innerHTML = `
+        <div class="bubble">
+          <div><strong>${role.toUpperCase()}</strong></div>
+          <div>${text}</div>
+        </div>`;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+    
+    // Show a system notification
+    function showNotification(message, type = 'info') {
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.remove();
+      }, 3000);
+    }
+    
+    // Send a chat message
+    function sendMessage() {
+      const text = msg.value.trim();
+      if (!text || !selectedTicketId) return;
+      
+      // Clear input
+      msg.value = '';
+      
+      // Add message to UI immediately for better UX
+      addMsg('agent', text);
+      
+      // Send message via WebSocket
+      socket.emit('send_message', {
+        ticketId: selectedTicketId,
+        message: text,
+        sender: 'agent'
+      });
+      
+      // Clear typing indicator
+      if (isTyping) {
+        isTyping = false;
+        socket.emit('typing', {
+          ticketId: selectedTicketId,
+          isTyping: false
+        });
+      }
+    }
+    
+    // Close the current ticket
+    function closeTicket() {
+      if (!selectedTicketId) return;
+      
+      if (confirm('Are you sure you want to close this ticket?')) {
+        socket.emit('close_ticket', selectedTicketId);
+        
+        // Update UI
+        const ticketItem = document.querySelector(`.item[data-ticket-id="${selectedTicketId}"]`);
+        if (ticketItem) {
+          ticketItem.remove();
+        }
+        
+        // Clear chat
+        chat.innerHTML = '';
+        ticketMeta.style.display = 'none';
+        selectedTicketId = null;
+        
+        showNotification('Ticket closed successfully', 'success');
+      }
+    }
+    
+    // Handle logout
+    function handleLogout() {
+      if (confirm('Are you sure you want to logout?')) {
+        // Clear token and redirect to login
+        localStorage.removeItem('agent_token');
+        window.location.href = '/agent-login.html';
+      }
+    }
+    
+    // Render the list of tickets
+    function renderTickets(tickets) {
+      list.innerHTML = '';
+      
+      if (tickets.length === 0) {
+        list.innerHTML = '<div class="no-tickets">No active tickets</div>';
+        return;
+      }
+      
+      tickets.forEach(ticket => {
+        const item = document.createElement('div');
+        item.className = 'item';
+        item.dataset.ticketId = ticket.ticketId;
+        const title = ticket.username ? `${ticket.username}` : `Ticket #${ticket.ticketId.substring(0, 8)}`;
+        item.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${title}</strong>
+            <span class="status-badge ${ticket.status === 'waiting' ? 'status-waiting' : (ticket.status === 'in_progress' ? 'status-in-progress' : 'status-resolved')}">
+              ${ticket.status.replace('_',' ')}
+            </span>
+          </div>
+          <small>${new Date(ticket.createdAt).toLocaleString()}${ticket.agentName ? ` • Assigned to ${ticket.agentName}` : ''}</small>
+          <div class="preview">${ticket.lastMessage || 'No messages yet'}</div>
+        `;
+        
+        item.addEventListener('click', () => selectTicket(ticket.ticketId));
+        list.appendChild(item);
+      });
+    }
+
+    function renderFilterChips() {
+      const bar = document.getElementById('filters');
+      if (!bar) return;
+      const chips = [
+        { id: 'all', label: 'All' },
+        { id: 'waiting', label: 'Waiting' },
+        { id: 'in_progress', label: 'In Progress' },
+        { id: 'resolved', label: 'Resolved' },
+      ];
+      bar.innerHTML = '';
+      chips.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'chip' + (filterState === c.id ? ' active' : '');
+        div.textContent = c.label;
+        div.addEventListener('click', () => {
+          filterState = c.id;
+          applyFilterAndRender();
+        });
+        bar.appendChild(div);
+      });
+    }
+
+    function applyFilterAndRender() {
+      renderFilterChips();
+      if (filterState === 'all') return renderTickets(currentTickets);
+      const filtered = currentTickets.filter(t => t.status === filterState);
+      renderTickets(filtered);
+    }
+    
+    // Load chat history for a specific ticket (clear UI, server will send messages)
+    function loadChatHistory(ticketId) {
+      if (!ticketId) return;
+      chat.innerHTML = '<div class="loading">Loading chat history...</div>';
+    }
+    
+    // Select a ticket to view and respond to
+    function selectTicket(ticketId) {
+      if (!ticketId) return;
+      
+      // Update selected ticket
+      selectedTicketId = ticketId;
+      
+      // Update UI
+      document.querySelectorAll('.item').forEach(el => {
+        el.classList.remove('active');
+      });
+      
+      const selectedItem = document.querySelector(`.item[data-ticket-id="${ticketId}"]`);
+      if (selectedItem) {
+        selectedItem.classList.add('active');
+      }
+      
+      // Update ticket metadata
+      ticketMeta.innerHTML = `
+        <strong>Ticket #${ticketId.substring(0, 8)}</strong>
+        <span class="time">• ${new Date().toLocaleString()}</span>
+        <div style="margin-top:4px;color:#475569;">
+          <span class="status">Status: In Progress</span> • 
+          <span id="assignedTo">Assigned to: (you)</span>
+        </div>
+      `;
+      ticketMeta.style.display = 'block';
+      
+      // Load chat history
+      loadChatHistory(ticketId);
+      
+      // Notify server: request full ticket details
+      if (socket) {
+        socket.emit('select_ticket', { ticketId });
+      }
+    }
+    
+    // Initialize WebSocket connection
+    function initSocket() {
+      const agentToken = localStorage.getItem('agent_token');
+      if (!agentToken) {
+        window.location.href = '/agent-login.html';
+        return;
+      }
+      socket = io({ auth: { token: agentToken } });
+      
+      // Handle connection events
+      socket.on('connect', () => {
+        console.log('Connected to WebSocket server');
+        
+        // Register as an agent
+        socket.emit('agent_connect');
+        
+        // Request initial ticket list
+        socket.emit('get_waiting_tickets');
+      });
+
+      // Handle ticket details after selecting
+      socket.on('ticket_selected', (data) => {
+        if (!data || !data.ticketId) return;
+        selectedTicketId = data.ticketId;
+        chat.innerHTML = '';
+        const msgs = Array.isArray(data.messages) ? data.messages : [];
+        msgs.forEach(m => addMsg(m.sender === 'agent' ? 'agent' : (m.sender === 'user' ? 'user' : 'bot'), m.message));
+        chat.scrollTop = chat.scrollHeight;
+        const assignedEl = document.getElementById('assignedTo');
+        if (assignedEl) assignedEl.textContent = `Assigned to: ${data.agentName || '(you)'}`;
+      });
+      
+      // Handle new ticket notifications
+      socket.on('new_ticket', (ticket) => {
+        console.log('New ticket received:', ticket);
+        showNotification(`New ticket #${ticket.ticketId.substring(0, 8)} received`, 'info');
+        
+        // Play notification sound
+        const audio = new Audio('/notification.mp3');
+        audio.play().catch(e => console.log('Audio play failed:', e));
+        
+        // Update ticket list
+        socket.emit('get_waiting_tickets');
+      });
+      
+      // Handle waiting tickets list
+      socket.on('waiting_tickets', (tickets) => {
+        console.log('Received waiting tickets:', tickets);
+        currentTickets = tickets || [];
+        applyFilterAndRender();
+      });
+      
+      // Handle incoming messages
+      socket.on('receive_message', (data) => {
+        console.log('New message received:', data);
+        
+        // If this message is for the currently selected ticket, display it
+        if (data.ticketId === selectedTicketId) {
+          addMsg(data.message.sender, data.message.message);
+        } else {
+          // Otherwise, show a notification
+          const ticketItem = document.querySelector(`.item[data-ticket-id="${data.ticketId}"]`);
+          if (ticketItem) {
+            // Update the ticket preview with the new message
+            const preview = ticketItem.querySelector('.preview');
+            if (preview) {
+              preview.textContent = data.message.message.substring(0, 50) + '...';
+            }
+          }
+          
+          // Show notification if not focused on this ticket
+          showNotification(`New message in ticket #${data.ticketId.substring(0, 8)}`, 'info');
+        }
+      });
+      
+      // Handle typing indicators
+      socket.on('user_typing', (data) => {
+        if (data.ticketId === selectedTicketId) {
+          // Update UI to show typing indicator
+          // You can implement a typing indicator UI here
+          console.log('User is typing:', data.isTyping);
+        }
+      });
+      
+      // Handle ticket closed event
+      socket.on('ticket_closed', (data) => {
+        if (data.ticketId === selectedTicketId) {
+          // Clear the chat if the current ticket is closed
+          chat.innerHTML = '';
+          ticketMeta.style.display = 'none';
+          selectedTicketId = null;
+          
+          // Show notification
+          showNotification(`Ticket #${data.ticketId.substring(0, 8)} has been closed`, 'success');
+        }
+        
+        // Update ticket list
+        socket.emit('get_waiting_tickets');
+      });
+      
+      // Handle errors
+      socket.on('error', (error) => {
+        console.error('Socket error:', error);
+        showNotification(`Error: ${error.message || 'Unknown error occurred'}`, 'error');
+      });
+    }
+
+    // Request notification permission
+    if (Notification.permission !== 'granted') {
+      Notification.requestPermission();
+      chat.scrollTop = chat.scrollHeight;
+    }
+  </script>
+</body>
+</html>

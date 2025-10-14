@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analytics</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#0f172a; color:#e2e8f0; margin:0; }
+    header { padding:14px 18px; background:#111827; display:flex; align-items:center; gap:12px; }
+    a { color:#93c5fd; text-decoration:none; }
+    .wrap { max-width: 960px; margin: 20px auto; padding: 0 16px; }
+    .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; }
+    .card { background:#1f2937; border:1px solid #374151; border-radius:10px; padding:16px; }
+    h2 { margin:0 0 8px 0; font-size:18px; }
+    table { width:100%; border-collapse: collapse; font-size:14px; }
+    th, td { padding:8px; border-bottom:1px solid #334155; text-align:left; }
+    th { color:#93c5fd; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/agent">← Back to Agent</a>
+    <strong>Analytics</strong>
+  </header>
+  <div class="wrap">
+    <div class="cards">
+      <div class="card">
+        <h2>Totals</h2>
+        <div id="totals">Loading…</div>
+      </div>
+      <div class="card">
+        <h2>Deflection Rate</h2>
+        <div id="deflection">Loading…</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h2>Top Intents</h2>
+      <table>
+        <thead><tr><th>Intent</th><th>Count</th></tr></thead>
+        <tbody id="intentRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    async function loadAnalytics() {
+      try {
+        const res = await fetch('/api/analytics');
+        const data = await res.json();
+        document.getElementById('totals').textContent = `Sessions: ${data.totals.sessions} • Tickets: ${data.totals.tickets}`;
+        const pct = (data.deflectionRate * 100).toFixed(1);
+        document.getElementById('deflection').textContent = `${pct}% of sessions resolved without tickets`;
+        const rows = document.getElementById('intentRows');
+        rows.innerHTML = '';
+        (data.topIntents || []).forEach(i => {
+          const tr = document.createElement('tr');
+          const td1 = document.createElement('td');
+          const td2 = document.createElement('td');
+          td1.textContent = i.intent;
+          td2.textContent = i.count;
+          tr.appendChild(td1); tr.appendChild(td2);
+          rows.appendChild(tr);
+        });
+      } catch (e) {
+        document.getElementById('totals').textContent = 'Error loading analytics';
+        document.getElementById('deflection').textContent = '';
+      }
+    }
+    loadAnalytics();
+  </script>
+</body>
+</html>
