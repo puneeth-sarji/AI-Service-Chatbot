@@ -1,136 +1,580 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Retail Support Chatbot</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#6366f1">
+  <title>Retail Assistant | AI Support</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
   <style>
     :root {
-      --bg: #f5f7fb;
-      --panel: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e5e7eb;
-      --accent: #10b981; /* emerald */
-      --accent-600: #059669;
-      --accent-100: #d1fae5;
-      --chip-bg: #1e293b;
-      --chip-border: #334155;
-      --chip-text: #e2e8f0;
+      /* Palette: Indigo/Violet/Fuchsia Modern Gradient */
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --secondary: #a855f7;
+      --accent: #ec4899;
+
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --glass-highlight: rgba(255, 255, 255, 0.1);
+
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+
+      --bubble-user: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+      --bubble-bot: rgba(30, 41, 59, 0.8);
+
+      --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
     }
-    [data-theme="dark"] {
-      --bg: #0b1220;
-      --panel: #0f172a;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --border: #1f2937;
-      --accent: #34d399;
-      --accent-600: #10b981;
-      --accent-100: #064e3b;
-      --chip-bg: #111827;
-      --chip-border: #374151;
-      --chip-text: #e5e7eb;
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
-    body { font-family: Arial, sans-serif; background: var(--bg); color: var(--text); margin:0; }
-    .container { max-width: 980px; margin: 20px auto; background: var(--panel); box-shadow: 0 2px 10px rgba(0,0,0,.08); border-radius: 12px; overflow:hidden; display:flex; min-height: 80vh; }
-    .sidebar { width: 280px; background: #0f172a; color:#fff; padding: 20px; }
-    .sidebar h2 { margin-top:0; font-size: 20px; }
-    .sidebar p { color:#cbd5e1; }
-    .catalog { margin-top:14px; }
-    .cat { margin:8px 0; }
-    .cat-title { color:#93c5fd; font-weight:bold; margin:6px 0 4px; }
-    .q { display:inline-block; margin:4px 4px 4px 0; padding:6px 10px; border-radius:14px; background: var(--chip-bg); color: var(--chip-text); cursor:pointer; font-size:12px; border:1px solid var(--chip-border); transition: all .15s ease; }
-    .q:hover { background: var(--accent); color: #fff; transform: translateY(-1px); }
-    .chat { flex:1; display:flex; flex-direction: column; }
-    .chat-header { background: var(--accent); color:#fff; padding: 14px 20px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
-    .lang { display:flex; align-items:center; gap:8px; }
-    .lang label { font-size:12px; opacity:.9; }
-    .lang select { padding:6px 8px; border-radius:6px; border:none; font-size:12px; }
-    .chat-body { flex:1; padding: 14px; overflow-y:auto; background: #f8fafc; }
-    .msg { margin: 6px 0; display:flex; align-items: flex-end; gap: 6px; }
-    .msg.user { justify-content: flex-end; }
-    .msg.bot { justify-content: flex-start; }
-    .msg.agent { justify-content: flex-start; }
-    .avatar { width: 28px; height: 28px; border-radius:50%; background: var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; box-shadow:0 1px 2px rgba(0,0,0,.1); }
-    .avatar.bot { background:#111827; }
-    .avatar.user { background: var(--accent-600); }
-    .avatar.agent { background:#f59e0b; color:#1f2937; }
-    .bubble { max-width: 70%; padding: 8px 12px; border-radius: 14px; line-height: 1.35; position: relative; box-shadow: 0 1px 3px rgba(0,0,0,.06); font-size: 14px; }
-    .bubble .ts { opacity: 1; display:block; font-size: 10px; margin-top: 4px; color: #475569; }
-    .user .bubble { background: linear-gradient(180deg, #4f46e5, #4338ca); color:#fff; border-bottom-right-radius: 6px; }
-    .bot .bubble { background:#e2e8f0; color:#111827; border-bottom-left-radius: 6px; }
-    .agent .bubble { background:#fde68a; color:#1f2937; border-bottom-left-radius: 6px; }
-    .notice { background:#fff7ed; color:#9a3412; border-left:4px solid #fed7aa; padding:10px 12px; border-radius:6px; margin:10px 0; }
-    .chat-input { display:flex; padding: 10px; border-top:1px solid #e5e7eb; gap:8px; align-items:center; }
-    input { flex:1; padding:10px 14px; border:1px solid #cbd5e1; border-radius: 20px; outline:none; }
-    .msg-lang { padding:8px 10px; border-radius:10px; border:1px solid #cbd5e1; font-size:12px; }
-    button { margin-left:10px; padding: 10px 16px; background: var(--accent); border:none; color:#fff; border-radius: 18px; cursor: pointer; }
-    .link { color:#60a5fa; text-decoration:none; }
-    /* Voice agent widget */
-    .voice-widget { position: fixed; right: 20px; bottom: 20px; display:flex; flex-direction:column; align-items:flex-end; gap:8px; z-index: 9999; }
-    .voice-status { background:#0f172a; color:#fff; padding:6px 10px; border-radius: 8px; font-size: 12px; display:none; }
-    .voice-btn { width:56px; height:56px; border-radius:50%; border:none; background:#22c55e; color:#fff; box-shadow:0 8px 20px rgba(0,0,0,.2); cursor:pointer; display:flex; align-items:center; justify-content:center; }
-    .voice-btn.listening { background:#dc2626; animation: pulse 1.4s infinite ease-in-out; }
-    @keyframes pulse { 0%,100%{ box-shadow:0 0 0 0 rgba(220,38,38,.6);} 50%{ box-shadow:0 0 0 12px rgba(220,38,38,0);} }
+
+    body {
+      margin: 0;
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      height: 100vh;
+      height: 100svh;
+      /* Mobile viewport fix */
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* Background Elements */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: -1;
+      opacity: 0.4;
+      animation: float 10s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    .orb-1 {
+      width: 300px;
+      height: 300px;
+      background: var(--primary);
+      top: -50px;
+      left: -50px;
+    }
+
+    .orb-2 {
+      width: 400px;
+      height: 400px;
+      background: var(--secondary);
+      bottom: -100px;
+      right: -100px;
+      animation-delay: -5s;
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translate(0, 0);
+      }
+
+      50% {
+        transform: translate(30px, -30px);
+      }
+    }
+
+    /* Sidebar (Desktop) / Drawer (Mobile) */
+    .sidebar {
+      width: 280px;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(20px);
+      border-right: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      z-index: 50;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(to right, #fff, #94a3b8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-item {
+      padding: 12px 16px;
+      border-radius: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .nav-item:hover,
+    .nav-item.active {
+      background: var(--glass-highlight);
+      color: #fff;
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      opacity: 0.8;
+    }
+
+    /* Main Chat Area */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    /* Header */
+    .header {
+      padding: 16px 24px;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+    }
+
+    .menu-btn {
+      display: none;
+      /* Mobile only */
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--glass-bg);
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    /* Chat Messages */
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      scroll-behavior: smooth;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .msg-group {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      max-width: 80%;
+      opacity: 0;
+      animation: msgEnter 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes msgEnter {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+    }
+
+    .msg-group.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .avatar.bot {
+      background: var(--secondary);
+      color: #fff;
+    }
+
+    .avatar.user {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .avatar.agent {
+      background: #f59e0b;
+      color: #fff;
+    }
+
+    .bubble {
+      padding: 14px 20px;
+      border-radius: 20px;
+      font-size: 15px;
+      line-height: 1.6;
+      position: relative;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .msg-group.bot .bubble {
+      background: var(--bubble-bot);
+      border-top-left-radius: 4px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .msg-group.user .bubble {
+      background: var(--bubble-user);
+      color: #fff;
+      border-top-right-radius: 4px;
+    }
+
+    .msg-group.agent .bubble {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #fff;
+      border-top-left-radius: 4px;
+    }
+
+    .bubble a {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    /* Input Area */
+    .input-area {
+      padding: 20px;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--glass-border);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .input-wrapper {
+      flex: 1;
+      position: relative;
+    }
+
+    input {
+      width: 100%;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      padding: 16px 20px;
+      border-radius: 24px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 16px;
+      transition: all 0.3s;
+    }
+
+    input:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+    }
+
+    .send-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .send-btn:hover {
+      transform: scale(1.1);
+      background: var(--primary-dark);
+    }
+
+    .send-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+      margin-left: 2px;
+    }
+
+    /* Chips/Quick Actions */
+    .chips {
+      display: flex;
+      gap: 8px;
+      padding: 0 24px 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border);
+      padding: 8px 16px;
+      border-radius: 100px;
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chip:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    /* Voice Widget */
+    .voice-widget {
+      position: fixed;
+      bottom: 100px;
+      right: 24px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .voice-status {
+      background: #000;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s;
+    }
+
+    .voice-status.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .voice-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--secondary);
+      color: white;
+      border: none;
+      box-shadow: 0 8px 32px rgba(168, 85, 247, 0.4);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s;
+    }
+
+    .voice-btn:active {
+      transform: scale(0.9);
+    }
+
+    .voice-btn.listening {
+      animation: pulse 1.5s infinite;
+      background: #ef4444;
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+      }
+
+      70% {
+        box-shadow: 0 0 0 20px rgba(239, 68, 68, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+      }
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .menu-btn {
+        display: block;
+      }
+
+      .msg-group {
+        max-width: 90%;
+      }
+
+      .header h1 {
+        font-size: 18px;
+      }
+    }
   </style>
 </head>
-<body>
-  <div class="container">
-    <div class="sidebar">
-      <h2>Retail Assistant</h2>
-      <p>Ask about order status, returns, refunds, or type <strong>agent</strong> to talk to a human.</p>
-      <p><a class="link" href="/agent" target="_blank">Agent dashboard</a></p>
-      <div style="margin-top:12px">
-        <details id="myHistory">
-          <summary style="cursor:pointer">My History</summary>
-          <div id="historyList" style="margin-top:8px;font-size:12px;color:#e2e8f0;max-height:220px;overflow:auto;"></div>
-          <button id="refreshHistory" style="margin-top:8px;background:#1e293b;border:1px solid #334155;">Refresh</button>
-        </details>
-      </div>
-      <div id="catalog" class="catalog"></div>
-    </div>
-    <div class="chat">
-      <div class="chat-header">
-        <strong>Customer Chat</strong>
-        <div class="lang">
-          <label for="langSelect">Voice language:</label>
-          <select id="langSelect">
-            <option value="en-US">English (US)</option>
-            <option value="en-GB">English (UK)</option>
-            <option value="hi-IN">Hindi (India)</option>
-            <option value="te-IN">Telugu (India)</option>
-            <option value="ta-IN">Tamil (India)</option>
-            <option value="kn-IN">Kannada (India)</option>
-            <option value="ml-IN">Malayalam (India)</option>
-            <option value="mr-IN">Marathi (India)</option>
-            <option value="bn-IN">Bengali (India)</option>
-            <option value="gu-IN">Gujarati (India)</option>
-            <option value="ur-IN">Urdu (India)</option>
-          </select>
-        </div>
-        <span id="status">Online</span>
-        <span id="userBadge" style="margin-left:8px;background:rgba(255,255,255,.2);padding:6px 10px;border-radius:999px;font-size:12px;"></span>
-        <button id="themeToggle" style="margin-left:8px;background:#111827;border:none;color:#fff;border-radius:8px;padding:6px 10px;">Theme</button>
-        <button id="newChatBtn" style="margin-left:8px;background:#0ea5e9;border:none;color:#fff;border-radius:8px;padding:6px 10px;">New Chat</button>
-        <button id="logoutBtn" style="margin-left:8px;background:#ef4444;border:none;color:#fff;border-radius:8px;padding:6px 10px;">Logout</button>
-      </div>
-      <div id="chat" class="chat-body"></div>
-      <div class="chat-input">
-        <input id="input" placeholder="Type your message..." />
-        <select id="msgLang" class="msg-lang" title="Per-message language">
-          <option value="auto" selected>Auto</option>
-          <option value="use-current">Use header</option>
-        </select>
-        <button id="send">Send</button>
-      </div>
-    </div>
-  </div>
 
-  <!-- Voice Agent Floating Button -->
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">
+      <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+      </svg>
+      Retail AI
+    </div>
+
+    <nav>
+      <div class="nav-item active" onclick="loadCatalog()">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <span>Catalog</span>
+      </div>
+      <div class="nav-item" onclick="toggleHistory()">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>History</span>
+      </div>
+      <div class="nav-item" onclick="window.open('/agent', '_blank')">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <span>Agent Portal</span>
+      </div>
+    </nav>
+
+    <div style="flex:1"></div>
+
+    <div style="border-top:1px solid var(--glass-border); padding-top:16px;">
+      <div class="nav-item" id="logoutBtn" style="color:#ef4444;">
+        <svg class="nav-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+        </svg>
+        <span>Logout</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Chat -->
+  <main class="main">
+    <header class="header">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">
+          <svg width="24" height="24" fill="none" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div style="font-weight:600; font-size:18px;">Support Chat</div>
+      </div>
+
+      <div class="status-pill" id="statusPill">
+        <div class="status-dot"></div>
+        <span id="statusText">AI Online</span>
+      </div>
+    </header>
+
+    <div class="chat-scroll" id="chat">
+      <!-- Messages will appear here -->
+      <div class="msg-group bot">
+        <div class="avatar bot">AI</div>
+        <div class="bubble">Hello! 👋 I'm your virtual assistant. How can I help you regarding your orders or products
+          today?</div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="chips" id="catalog">
+      <!-- Will be populated by JS -->
+    </div>
+
+    <div class="input-area">
+      <div class="input-wrapper">
+        <input type="text" id="input" placeholder="Type a message..." autocomplete="off">
+      </div>
+      <button class="send-btn" id="send">
+        <svg viewBox="0 0 24 24">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+        </svg>
+      </button>
+    </div>
+  </main>
+
   <div class="voice-widget">
     <div id="voiceStatus" class="voice-status">Listening...</div>
-    <button id="voiceBtn" class="voice-btn" title="Voice Assistant">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <button id="voiceBtn" class="voice-btn">
+      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+        stroke-linejoin="round">
         <path d="M12 1a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
         <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
         <line x1="12" y1="19" x2="12" y2="23"></line>
@@ -141,555 +585,365 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script>
+    // --- Core Logic Preserved & Adapted ---
     const chat = document.getElementById('chat');
     const input = document.getElementById('input');
     const sendBtn = document.getElementById('send');
     const voiceBtn = document.getElementById('voiceBtn');
-    const voiceStatus = document.getElementById('voiceStatus');
     const catalogEl = document.getElementById('catalog');
-    const langSelect = document.getElementById('langSelect');
-    const msgLang = document.getElementById('msgLang');
-    let catalogData = [];
+    const statusText = document.getElementById('statusText');
+    const logoutBtn = document.getElementById('logoutBtn');
 
-    let sessionId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now());
-    let escalated = false;
-    let ticketId = null;
-    let socket = null;
-    let lastMessageCount = 0; // for TTS on new messages only
-    let isTyping = false;
-    let typingTimeout;
-    let lastAgentNotifyAt = 0;
-    // JWT auth token (set by login page)
-    let authToken = localStorage.getItem('auth_token') || '';
-    let authUsername = localStorage.getItem('auth_username') || '';
-    let lastSendAt = 0;
+    // State
+    let sessionId = String(Date.now());
+    let ticketId = null; // Always start with no ticket
+    let authUsername = localStorage.getItem('auth_username') || 'Guest';
+    let authToken = localStorage.getItem('auth_token');
 
-    function addMsg(role, text) {
-      const div = document.createElement('div');
-      div.className = `msg ${role}`;
-      // Build avatar
-      const av = document.createElement('div');
-      av.className = `avatar ${role}`;
-      const initial = role === 'agent' ? 'A' : (role === 'user' ? ((authUsername||'U').trim().charAt(0).toUpperCase() || 'U') : 'B');
-      av.textContent = initial;
-      // Build bubble
-      const bubble = document.createElement('div');
-      bubble.className = `bubble`;
-      const content = document.createElement('div');
-      content.textContent = text;
-      const ts = document.createElement('span');
-      ts.className = 'ts';
-      ts.textContent = new Date().toLocaleTimeString();
-      bubble.appendChild(content);
-      bubble.appendChild(ts);
-      // Arrange based on role
-      if (role === 'user') {
-        div.appendChild(bubble);
-        div.appendChild(av);
-      } else {
-        div.appendChild(av);
-        div.appendChild(bubble);
+    // Clear any old ticket state
+    console.log('[INIT] Starting fresh - no active ticket');
+
+    // Auth Check
+    if (!authToken) window.location.href = '/login.html';
+
+    // Socket Connection with auth token
+    let socket = io({
+      auth: {
+        token: authToken
       }
-      chat.appendChild(div);
-      chat.scrollTop = chat.scrollHeight;
-    }
-
-    function addNotice(text) {
-      const n = document.createElement('div');
-      n.className = 'notice';
-      n.textContent = text;
-      chat.appendChild(n);
-      chat.scrollTop = chat.scrollHeight;
-    }
-
-    addMsg('bot', "Hello! I'm your retail assistant. How can I help you today?");
-
-    // Render catalog of options/questions (sidebar)
-    async function loadCatalog() {
-      try {
-        const res = await fetch('/api/catalog');
-        const data = await res.json();
-        catalogData = data;
-        catalogEl.innerHTML = '';
-        data.forEach(cat => {
-          const wrap = document.createElement('div');
-          wrap.className = 'cat';
-          const title = document.createElement('div');
-          title.className = 'cat-title';
-          title.textContent = `${cat.category}`;
-          const desc = document.createElement('div');
-          desc.style.color = '#94a3b8';
-          desc.style.fontSize = '12px';
-          desc.textContent = cat.description;
-          wrap.appendChild(title);
-          wrap.appendChild(desc);
-          const qs = document.createElement('div');
-          cat.questions.forEach(q => {
-            const btn = document.createElement('span');
-            btn.className = 'q';
-            btn.textContent = q;
-            btn.onclick = () => {
-              input.value = q;
-              sendMessage();
-            };
-            qs.appendChild(btn);
-          });
-          wrap.appendChild(qs);
-          catalogEl.appendChild(wrap);
-        });
-      } catch (e) {
-        // ignore catalog fail silently for now
-      }
-    }
-    loadCatalog();
-
-    async function loadHistory() {
-      try {
-        const token = localStorage.getItem('auth_token') || '';
-        if (!token) {
-          document.getElementById('historyList').innerHTML = '<em>Please login to view history.</em>';
-          const sum = document.querySelector('#myHistory > summary');
-          if (sum) sum.textContent = 'My History';
-          return;
-        }
-        const res = await fetch('/api/my-history', {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
-        const data = await res.json();
-        const list = document.getElementById('historyList');
-        if (!res.ok) {
-          list.innerHTML = `<span style="color:#fca5a5">${data.error || 'Failed to load history'}</span>`;
-          const sum = document.querySelector('#myHistory > summary');
-          if (sum) sum.textContent = 'My History';
-          return;
-        }
-        const items = Array.isArray(data.queries) ? data.queries : [];
-        if (items.length === 0) {
-          list.innerHTML = '<em>No history yet.</em>';
-          const sum = document.querySelector('#myHistory > summary');
-          if (sum) sum.textContent = 'My History (0)';
-          return;
-        }
-        list.innerHTML = items.map(q => {
-          const qa = [];
-          qa.push(`<div style=\"margin:6px 0;padding:6px;border:1px solid #334155;border-radius:8px;background:#0b1220\">`);
-          qa.push(`<div><strong>Q:</strong> ${q.question || ''}</div>`);
-          if (q.answer) qa.push(`<div><strong>A:</strong> ${q.answer}</div>`);
-          qa.push(`<div style=\"opacity:.8;margin-top:4px\"><small>Status: ${q.status || 'N/A'} • Via: ${q.via || 'N/A'} • ${q.askedAt ? new Date(q.askedAt).toLocaleString() : ''}</small></div>`);
-          qa.push(`</div>`);
-          return qa.join('');
-        }).join('');
-        const sum = document.querySelector('#myHistory > summary');
-        if (sum) sum.textContent = `My History (${items.length})`;
-      } catch (e) {
-        document.getElementById('historyList').innerHTML = '<span style="color:#fca5a5">Error loading history.</span>';
-        const sum = document.querySelector('#myHistory > summary');
-        if (sum) sum.textContent = 'My History';
-      }
-    }
-    document.getElementById('refreshHistory').addEventListener('click', loadHistory);
-    document.getElementById('myHistory').addEventListener('toggle', (e) => { if (e.target.open) loadHistory(); });
-
-    // Render a category as a bot message with clickable chips in chat
-    function renderCategoryInChat(categoryName) {
-      const cat = catalogData.find(c => c.category.toLowerCase().includes(categoryName.toLowerCase()));
-      if (!cat) return false;
-      const container = document.createElement('div');
-      container.className = 'msg bot';
-      const bubble = document.createElement('div');
-      bubble.className = 'bubble';
-      const title = document.createElement('div');
-      title.style.fontWeight = 'bold';
-      title.style.marginBottom = '6px';
-      title.textContent = cat.category;
-      const desc = document.createElement('div');
-      desc.style.fontSize = '12px';
-      desc.style.color = '#334155';
-      desc.style.marginBottom = '6px';
-      desc.textContent = cat.description;
-      const chips = document.createElement('div');
-      cat.questions.forEach(q => {
-        const chip = document.createElement('span');
-        chip.className = 'q';
-        chip.textContent = q;
-        chip.onclick = () => { input.value = q; sendMessage(); };
-        chips.appendChild(chip);
-      });
-      bubble.appendChild(title);
-      bubble.appendChild(desc);
-      bubble.appendChild(chips);
-      container.appendChild(bubble);
-      chat.appendChild(container);
-      chat.scrollTop = chat.scrollHeight;
-      speak(`${cat.category}. ${cat.description}`);
-      return true;
-    }
-
-    // Language state
-    let currentLang = localStorage.getItem('voiceLang') || 'en-US';
-    // Dynamically populate languages from available TTS voices (when available)
-    const fallbackLangs = ['en-US','en-GB','hi-IN','te-IN','ta-IN','kn-IN','ml-IN','mr-IN','bn-IN','gu-IN','ur-IN','es-ES','es-MX','fr-FR','de-DE','it-IT','ja-JP','ko-KR','zh-CN','ar-SA','ru-RU','pt-BR','tr-TR','vi-VN','th-TH'];
-    function ensureLangOptions(langs) {
-      const unique = Array.from(new Set(langs));
-      // Clear header select and rebuild with unique langs while keeping label text simple
-      const selected = localStorage.getItem('voiceLang') || 'en-US';
-      const cur = langSelect.value;
-      while (langSelect.firstChild) langSelect.removeChild(langSelect.firstChild);
-      unique.forEach(code => {
-        const opt = document.createElement('option');
-        opt.value = code;
-        opt.textContent = code;
-        langSelect.appendChild(opt);
-      });
-      langSelect.value = selected || cur || 'en-US';
-      // Build per-message select list
-      // keep existing first two options: auto, use-current
-      while (msgLang.options.length > 2) msgLang.remove(2);
-      unique.forEach(code => {
-        const opt = document.createElement('option');
-        opt.value = code;
-        opt.textContent = code;
-        msgLang.appendChild(opt);
-      });
-    }
-
-    // Text-to-Speech helper
-    let availableVoices = [];
-    function pickVoiceForLang(lang) {
-      if (!availableVoices || availableVoices.length === 0) return null;
-      // exact match first
-      let v = availableVoices.find(v => v.lang === lang);
-      if (v) return v;
-      // match by language code only (e.g., 'en')
-      const base = lang.split('-')[0];
-      v = availableVoices.find(v => (v.lang || '').toLowerCase().startsWith(base.toLowerCase()));
-      return v || null;
-    }
-
-    function loadVoices() {
-      try {
-        availableVoices = window.speechSynthesis.getVoices();
-        const langs = (availableVoices || []).map(v => v.lang).filter(Boolean);
-        const merged = (langs.length ? langs : []).concat(fallbackLangs);
-        ensureLangOptions(merged);
-      } catch (e) { availableVoices = []; }
-    }
-    if ('speechSynthesis' in window) {
-      loadVoices();
-      window.speechSynthesis.onvoiceschanged = loadVoices;
-    }
-
-    function speak(text) {
-      try {
-        if (!('speechSynthesis' in window)) return;
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = currentLang;
-        utter.rate = 1.0;
-        const voice = pickVoiceForLang(currentLang);
-        if (voice) utter.voice = voice;
-        window.speechSynthesis.cancel(); // cancel any ongoing speech to avoid overlap
-        window.speechSynthesis.speak(utter);
-      } catch (e) { /* no-op */ }
-    }
-
-    // Speech Recognition setup
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
-    let listening = false;
-    if (SpeechRecognition) {
-      recognition = new SpeechRecognition();
-      recognition.lang = currentLang;
-      recognition.continuous = false;
-      recognition.interimResults = false;
-
-      recognition.onstart = () => {
-        listening = true;
-        voiceBtn.classList.add('listening');
-        voiceStatus.style.display = 'block';
-      };
-      recognition.onend = () => {
-        listening = false;
-        voiceBtn.classList.remove('listening');
-        voiceStatus.style.display = 'none';
-      };
-      recognition.onerror = () => {
-        listening = false;
-        voiceBtn.classList.remove('listening');
-        voiceStatus.style.display = 'none';
-      };
-      recognition.onresult = (e) => {
-        const transcript = Array.from(e.results).map(r => r[0].transcript).join(' ').trim();
-        if (transcript) {
-          input.value = transcript;
-          sendMessage();
-        }
-      };
-    } else {
-      // Disable button if not supported
-      voiceBtn.title = 'Voice not supported on this browser';
-      voiceBtn.style.opacity = '0.6';
-    }
-
-    function toggleVoice() {
-      if (!recognition) return;
-      if (listening) {
-        recognition.stop();
-      } else {
-        recognition.lang = currentLang;
-        recognition.start();
-      }
-    }
-
-    // Initialize theme and username badge
-    (function initChrome() {
-      try {
-        const u = localStorage.getItem('auth_username') || '';
-        const badge = document.getElementById('userBadge');
-        if (badge) badge.textContent = u ? u : 'Guest';
-        const pref = localStorage.getItem('theme') || 'auto';
-        applyTheme(pref);
-      } catch(_){}
-    })();
-
-    function applyTheme(mode) {
-      const root = document.body;
-      if (mode === 'dark') root.setAttribute('data-theme','dark');
-      else if (mode === 'light') root.removeAttribute('data-theme');
-      else {
-        // auto
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-          root.setAttribute('data-theme','dark');
-        } else {
-          root.removeAttribute('data-theme');
-        }
-      }
-      localStorage.setItem('theme', mode);
-    }
-
-    document.getElementById('themeToggle').addEventListener('click', () => {
-      const cur = localStorage.getItem('theme') || 'auto';
-      const next = cur === 'light' ? 'dark' : (cur === 'dark' ? 'auto' : 'light');
-      applyTheme(next);
     });
 
-    // Initialize socket connection
-    function ensureSocket() {
-      if (socket) return;
-      // Require auth token; if not present, redirect to login
-      authToken = localStorage.getItem('auth_token') || '';
-      if (!authToken) {
-        window.location.href = '/login.html';
-        return;
+    socket.on('connect', () => {
+      console.log('Connected with auth');
+      // Initial handshake - send username for identification only, not for ticket creation
+      socket.emit('user_connect', { username: authUsername });
+    });
+
+    socket.on('invite_sent', (data) => console.log(data));
+
+    // Chat History Management
+    const HISTORY_KEY = 'chat_history_' + authUsername;
+    const MAX_HISTORY_MESSAGES = 50;
+
+    function loadChatHistory() {
+      try {
+        const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        console.log('[HISTORY] Loaded', history.length, 'messages');
+        history.forEach(msg => {
+          addMsg(msg.role, msg.text, false); // false = don't save again
+        });
+        if (history.length > 0) {
+          addMsg('bot', '📜 Previous conversation restored. Type "clear" to start fresh.', false);
+        }
+      } catch (e) {
+        console.error('[HISTORY] Load error:', e);
       }
-      socket = io({ auth: { token: authToken } });
-      socket.on('connect', () => {
-        // Try to resume latest open ticket by username; do not create
-        socket.emit('user_connect', { ticketId, justResume: true, username: authUsername });
-      });
-      // Receive assigned/generated ticket info
-      socket.on('ticket_info', (info) => {
-        ticketId = info.ticketId;
-        // Optionally show existing messages
-        if (Array.isArray(info.messages)) {
-          chat.innerHTML = '';
-          info.messages.forEach(m => addMsg(m.sender === 'agent' ? 'agent' : (m.sender === 'user' ? 'user' : 'bot'), m.message));
-        }
-      });
-      // Agent connected notification (debounced)
-      socket.on('agent_connected', ({ ticketId: t }) => {
-        if (t !== ticketId) return;
-        const now = Date.now();
-        if (now - lastAgentNotifyAt > 1500) {
-          addNotice('An agent has joined the chat.');
-          lastAgentNotifyAt = now;
-        }
-      });
-      // Relay incoming messages
-      socket.on('receive_message', (data) => {
-        if (!ticketId || data.ticketId !== ticketId) return;
-        const { sender, message } = data.message || {};
-        const role = sender === 'agent' ? 'agent' : (sender === 'user' ? 'user' : 'bot');
-        addMsg(role, message);
-        if (role === 'agent' || role === 'bot') speak(message);
-        // Auto-refresh My History panel if open
-        const det = document.getElementById('myHistory');
-        if (det && det.open) loadHistory();
-      });
     }
 
-    async function sendMessage() {
-      const now = Date.now();
-      if (now - lastSendAt < 400) return; // debounce accidental double-trigger
-      const text = input.value.trim();
-      if (!text) return;
-      lastSendAt = now;
-      
-      // Clear input
+    function saveChatHistory(role, text) {
+      try {
+        const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        history.push({ role, text, timestamp: Date.now() });
+        // Keep only last MAX_HISTORY_MESSAGES
+        const trimmed = history.slice(-MAX_HISTORY_MESSAGES);
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+      } catch (e) {
+        console.error('[HISTORY] Save error:', e);
+      }
+    }
+
+    function clearChatHistory() {
+      localStorage.removeItem(HISTORY_KEY);
+      console.log('[HISTORY] Cleared');
+    }
+
+    // Load history on page load
+    loadChatHistory();
+
+    // Modified addMsg to trigger TTS for bot/agent
+    function addMsg(role, text, saveToHistory = true) {
+      const group = document.createElement('div');
+      group.className = `msg-group ${role}`;
+
+      const av = document.createElement('div');
+      av.className = `avatar ${role}`;
+      av.textContent = role === 'user' ? 'ME' : (role === 'agent' ? 'AG' : 'AI');
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+
+      // Format text: convert newlines to <br>, preserve markdown links, and allow emojis
+      let formatted = text
+        .replace(/\n/g, '<br>')  // Convert newlines to HTML breaks
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')  // Bold text
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');  // Links
+
+      bubble.innerHTML = formatted;
+      bubble.style.whiteSpace = 'pre-wrap';  // Preserve formatting
+
+      group.appendChild(av);
+      group.appendChild(bubble);
+
+      chat.appendChild(group);
+      chat.scrollTop = chat.scrollHeight;
+
+
+
+      // Save to history (unless loading from history)
+      if (saveToHistory) {
+        saveChatHistory(role, text);
+      }
+    }
+
+    // Sending
+    function send() {
+      const val = input.value.trim();
+      console.log('[SEND] Message:', val);
+      if (!val) return;
+
+      addMsg('user', val);
       input.value = '';
-      
-      // If socket is not initialized, initialize it
-      ensureSocket();
-      
-      // If not escalated, handle with bot
-      if (!escalated) {
-        // Check for keywords that might trigger specific responses
-        const lowerText = text.toLowerCase();
-        
-        // Handle specific intents
-        if (lowerText.includes('agent') || lowerText.includes('human') || lowerText.includes('representative')) {
-          // User wants to talk to an agent
-          escalated = true;
-          addMsg('bot', 'Connecting you to an available agent. Please wait...');
-          speak('Connecting you to an available agent. Please wait...');
-          
-          // Notify server of user message; server may auto-assign an agent
-          socket.emit('send_message', {
-            ticketId,
-            message: text,
-            sender: 'user',
-            username: authUsername
-          });
-          
-        } else {
-          // Only in non-escalation path, render local user message
-          addMsg('user', text);
-          // Handle other messages with simple responses
-          let response = "I'm a smart bot. In a real implementation, I would understand and respond to your message: " + text;
-          
-          // Simple response logic
-          if (lowerText.includes('hello') || lowerText.includes('hi') || lowerText.includes('hey')) {
-            response = "Hello! How can I assist you today?";
-          } else if (lowerText.includes('order') && lowerText.includes('status')) {
-            response = "To check your order status, I'll need your order number. You can find it in your confirmation email.";
-          } else if (lowerText.includes('return') || lowerText.includes('exchange')) {
-            response = "For returns or exchanges, please provide your order number and the reason for return. Would you like me to connect you to our returns department?";
-          } else if (lowerText.includes('thank')) {
-            response = "You're welcome! Is there anything else I can help you with?";
-          } else if (lowerText.includes('bye') || lowerText.includes('goodbye')) {
-            response = "Thank you for contacting us. Have a great day!";
-          }
-          
-          // Add bot response
-          addMsg('bot', response);
-          speak(response);
-          // Try to refresh history panel if open
-          const det = document.getElementById('myHistory');
-          if (det && det.open) loadHistory();
-          
-          // Do NOT send to server here to avoid creating tickets before escalation
-        }
-      } else {
-        // Send message to agent
+
+      // Check for client-side commands first
+      console.log('[SEND] Checking local commands...');
+      if (handleLocalCommands(val)) {
+        console.log('[SEND] Handled by local command');
+        return;
+      }
+
+      // If ticket open, send to agent via socket
+      console.log('[SEND] ticketId:', ticketId);
+      if (ticketId) {
+        console.log('[SEND] Sending to agent via socket');
         socket.emit('send_message', {
           ticketId,
-          message: text,
+          message: val,
           sender: 'user',
           username: authUsername
         });
-        // Try to refresh history panel if open
-        const det2 = document.getElementById('myHistory');
-        if (det2 && det2.open) loadHistory();
-        
-        // Show typing indicator
-        socket.emit('typing', {
-          ticketId,
-          isTyping: false
-        });
+      } else {
+        // Else API for AI
+        console.log('[SEND] Calling AI API...');
+        fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessionId, message: val })
+        })
+          .then(r => {
+            console.log('[SEND] API response status:', r.status);
+            if (!r.ok) {
+              throw new Error(`HTTP error! status: ${r.status}`);
+            }
+            return r.json();
+          })
+          .then(data => {
+            console.log('[SEND] AI Response:', data);
+            if (data.response) {
+              addMsg('bot', data.response);
+              if (data.escalate) startTicket(val);
+            } else {
+              console.error('[SEND] No response in data:', data);
+              addMsg('bot', 'Sorry, I encountered an error. Please try again.');
+            }
+          })
+          .catch(err => {
+            console.error('[SEND] Chat API error:', err);
+            addMsg('bot', 'Sorry, I\'m having trouble connecting. Please try again.');
+          });
       }
-      
-      // Auto-scroll to bottom
-      chat.scrollTop = chat.scrollHeight;
     }
+
+    function handleLocalCommands(val) {
+      const lower = val.toLowerCase();
+      if (lower === 'clear') {
+        chat.innerHTML = '';
+        clearChatHistory();
+        addMsg('bot', '🗑️ Chat and history cleared.');
+        return true;
+      }
+      if (lower === 'reset') {
+        ticketId = null;
+        statusText.textContent = 'AI Online';
+        addMsg('bot', '🔄 Reset complete! You\'re now chatting with the AI assistant.');
+        console.log('[RESET] Ticket cleared, back to AI mode');
+        return true;
+      }
+      if (lower === 'agent') {
+        startTicket('Requesting human agent.');
+        addMsg('bot', 'Connecting you to an agent...');
+        return true;
+      }
+      return false;
+    }
+
+    // Helper to start socket ticket
+    function startTicket(initialMsg) {
+      socket.emit('send_message', {
+        ticketId: null, // New ticket
+        message: initialMsg,
+        sender: 'user',
+        username: authUsername
+      });
+    }
+
+    // Socket listeners for ticket
+    socket.on('ticket_info', (data) => {
+      console.log('[TICKET_INFO] Received:', data);
+      // Accept ticket if:
+      // 1. We don't have a ticket yet (ticketId is null) - this is a new ticket we just created
+      // 2. The ticket ID matches our current ticket
+      if (data.ticketId) {
+        if (!ticketId || ticketId === data.ticketId) {
+          ticketId = data.ticketId;
+          statusText.textContent = data.hasAgent ? 'Agent Connected' : 'Waiting for Agent...';
+          console.log('[TICKET_INFO] Ticket set:', ticketId);
+          if (data.messages) {
+            // simple dedup or clear could go here
+          }
+        } else {
+          console.log('[TICKET_INFO] Ignoring different ticket:', data.ticketId, 'current:', ticketId);
+        }
+      }
+    });
+
+    socket.on('agent_connected', (data) => {
+      statusText.textContent = 'Agent Connected';
+      addMsg('agent', 'An agent has joined the chat.');
+    });
+
+    socket.on('ticket_closed', () => {
+      ticketId = null;
+      statusText.textContent = 'Ticket Closed';
+      addMsg('bot', 'This support ticket has been closed.');
+    });
+
+    // Receive message from agent
+    socket.on('ticket_selected', (data) => { /* history load if needed */ });
+
+    // Listen for messages from agent
+    socket.on('receive_message', (data) => {
+      console.log('[RECEIVE_MESSAGE]', data);
+      // Server sends: { ticketId, message: { sender, message, timestamp } }
+      if (data.message) {
+        const msg = data.message;
+        if (msg.sender && msg.message) {
+          const role = msg.sender === 'agent' ? 'agent' : (msg.sender === 'user' ? 'user' : 'bot');
+          // Don't show our own messages (they're already displayed)
+          if (msg.sender !== 'user') {
+            addMsg(role, msg.message);
+          }
+        }
+      }
+    });
+
+    // Fallback: If server sends 'message' event
+    socket.on('message', (msg) => {
+      console.log('[MESSAGE]', msg);
+      if (msg.sender && msg.text) {
+        addMsg(msg.sender, msg.text);
+      }
+    });
 
     // Event Listeners
-    sendBtn.addEventListener('click', sendMessage);
-    document.getElementById('newChatBtn').addEventListener('click', () => {
-      // Reset state and ask server for a fresh ticket
-      escalated = false;
-      ticketId = null;
-      chat.innerHTML = '';
-      addMsg('bot', "Hello! I'm your retail assistant. How can I help you today?");
-      ensureSocket();
-      if (socket && socket.connected) {
-        socket.emit('user_connect', { ticketId: null, justResume: false, username: authUsername });
-      }
+    sendBtn.onclick = send;
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') send();
     });
-    document.getElementById('logoutBtn').addEventListener('click', () => {
+    logoutBtn.onclick = () => {
       localStorage.removeItem('auth_token');
-      localStorage.removeItem('auth_username');
-      window.location.href = '/login.html';
-    });
-    
-    input.addEventListener('keydown', (e) => { 
-      if (e.key === 'Enter') {
-        sendMessage();
-      } else if (socket) {
-        // Handle typing indicator
-        clearTimeout(typingTimeout);
-        
-        if (!isTyping) {
-          isTyping = true;
-          socket.emit('typing', {
-            ticketId,
-            isTyping: true
-          });
-        }
-        
-        typingTimeout = setTimeout(() => {
-          isTyping = false;
-          socket.emit('typing', {
-            ticketId,
-            isTyping: false
-          });
-        }, 1000);
-      }
-    });
-    
-    voiceBtn.addEventListener('click', toggleVoice);
-    
-    // Auto-initialize socket when page loads
-    ensureSocket();
+      window.location.reload();
+    };
 
-    // Language selector wiring
-    langSelect.addEventListener('change', () => {
-      currentLang = langSelect.value;
-      localStorage.setItem('voiceLang', currentLang);
-      // Reconfigure recognition language on next start
-      // Give user audible confirmation
-      speak(`Voice language set to ${langSelect.options[langSelect.selectedIndex].text}`);
-    });
-
-    // Simple language detection for typed text using Unicode ranges and keywords
-    function detectLanguageFromText(text) {
-      const t = text || '';
-      // Unicode ranges
-      const has = (re) => re.test(t);
-      if (has(/[\u0900-\u097F]/)) return 'hi-IN'; // Devanagari: Hindi/Marathi
-      if (has(/[\u0C00-\u0C7F]/)) return 'te-IN'; // Telugu
-      if (has(/[\u0B80-\u0BFF]/)) return 'ta-IN'; // Tamil
-      if (has(/[\u0C80-\u0CFF]/)) return 'kn-IN'; // Kannada
-      if (has(/[\u0D00-\u0D7F]/)) return 'ml-IN'; // Malayalam
-      if (has(/[\u0980-\u09FF]/)) return 'bn-IN'; // Bengali
-      if (has(/[\u0A80-\u0AFF]/)) return 'gu-IN'; // Gujarati
-      if (has(/[\u0600-\u06FF]/)) return 'ur-IN'; // Arabic script (Urdu)
-      // Latin heuristics with keywords
-      const lower = t.toLowerCase();
-      if (/[áéíóúñü¡¿]/i.test(t) || /(hola|gracias|pedido|envío)/.test(lower)) return 'es-ES';
-      if (/[àâçéèêëîïôùûüÿœ]/i.test(t) || /(bonjour|merci|livraison)/.test(lower)) return 'fr-FR';
-      if (/[äöüß]/i.test(t) || /(hallo|danke|versand)/.test(lower)) return 'de-DE';
-      if (/(ciao|grazie|spedizione)/.test(lower)) return 'it-IT';
-      if (/(obrigado|envio|pedido)/.test(lower)) return 'pt-BR';
-      if (/(привет|спасибо|заказ)/.test(lower)) return 'ru-RU';
-      if (/(こんにちは|配送|注文)/.test(lower)) return 'ja-JP';
-      if (/(안녕하세요|주문|배송)/.test(lower)) return 'ko-KR';
-      if (/(你好|订单|配送)/.test(lower)) return 'zh-CN';
-      if (/(merhaba|sipariş|teslimat)/.test(lower)) return 'tr-TR';
-      if (/(xin chào|đơn hàng|vận chuyển)/.test(lower)) return 'vi-VN';
-      if (/(สวัสดี|คำสั่งซื้อ|จัดส่ง)/.test(lower)) return 'th-TH';
-      return 'en-US';
+    // Sidebar navigation functions
+    function loadCatalog() {
+      // Show catalog chips (already visible by default)
+      console.log('Catalog view');
     }
+
+    function toggleHistory() {
+      // Show history info
+      try {
+        const history = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        const count = history.length;
+        if (count > 0) {
+          addMsg('bot', `📜 You have ${count} message(s) in your chat history.\n\nYour conversation is automatically saved and restored when you return.\n\nType "clear" to delete your history.`);
+        } else {
+          addMsg('bot', '📜 No chat history yet. Your messages will be automatically saved as you chat!');
+        }
+      } catch (e) {
+        addMsg('bot', '📜 Chat history is enabled! Your conversations are automatically saved.');
+      }
+    }
+
+    // Voice Recognition Setup
+    let recognition = null;
+    let isListening = false;
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = 'en-US';
+
+      recognition.onstart = () => {
+        isListening = true;
+        voiceBtn.classList.add('listening');
+        document.getElementById('voiceStatus').classList.add('visible');
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        input.value = transcript;
+        send();
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        voiceBtn.classList.remove('listening');
+        document.getElementById('voiceStatus').classList.remove('visible');
+      };
+
+      recognition.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        isListening = false;
+        voiceBtn.classList.remove('listening');
+        document.getElementById('voiceStatus').classList.remove('visible');
+      };
+
+      voiceBtn.onclick = () => {
+        if (isListening) {
+          recognition.stop();
+        } else {
+          recognition.start();
+        }
+      };
+    } else {
+      // Hide voice button if not supported
+      voiceBtn.style.display = 'none';
+      console.warn('Speech recognition not supported in this browser');
+    }
+
+    // Quick Actions / Chips
+    const chipsData = [
+      { label: 'Orders', query: 'Where is my order?' },
+      { label: 'Returns', query: 'How do I return an item?' },
+      { label: 'Shipping', query: 'What are your shipping policies?' },
+      { label: 'Payment', query: 'What payment methods do you accept?' },
+      { label: 'Discounts', query: 'Do you have any current discounts?' }
+    ];
+    const chipsEl = document.getElementById('catalog');
+    chipsData.forEach(chip => {
+      const el = document.createElement('div');
+      el.className = 'chip';
+      el.textContent = chip.label;
+      el.onclick = () => { input.value = chip.query; send(); };
+      chipsEl.appendChild(el);
+    });
+
+    // Add TTS toggle - REMOVED per user request
+
   </script>
 </body>
+
 </html>

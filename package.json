@@ -10,7 +10,9 @@
     "test:watch": "jest --watch",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "db:start": "mongod --dbpath ./data/db --logpath ./data/mongod.log --fork",
+    "db:stop": "mongod --dbpath ./data/db --shutdown"
   },
   "dependencies": {
     "@godaddy/terminus": "^4.12.1",
